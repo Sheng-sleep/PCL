@@ -22,6 +22,7 @@
                         <StackPanel>
                             <TextBlock Text="✦ PCL Round 修改版 · 深蓝夜空" FontSize="17" FontWeight="Bold" Foreground="White" />
                             <TextBlock Margin="0,5,0,0" TextWrapping="Wrap" Foreground="#C9E2FF" Text="Round 专属定制版，星空之下，出发挖矿。" />
+                            <TextBlock Margin="0,6,0,0" FontSize="12" Foreground="#8FD0FF" Text="制作者：陆士圣-灵灵" />
                         </StackPanel>
                     </Border>
                     <TextBlock TextWrapping="Wrap" Text="本软件是第三方基于 Plain Craft Launcher (PCL) 独立进行二次创作的产物（PCL Round 修改版），并非 PCL 官方发布。原作者：龙腾猫跃。感谢龙腾猫跃与 PCL 团队的开发与开源分享！" />
