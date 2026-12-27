@@ -83,6 +83,7 @@
                                 </TextBlock.Effect>
                             </TextBlock>
                             <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" FontSize="13" Foreground="#C9E2FF" Text="深蓝夜空版 · 这是专属于你的启动器。选好版本，出发去挖矿吧 ⛏" />
+                            <TextBlock Margin="0,10,0,0" FontSize="12" Foreground="#8FD0FF" Text="制作者：陆士圣-灵灵" />
                         </StackPanel>
                     </Grid>
                 </Border>
