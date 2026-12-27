@@ -1,4 +1,4 @@
-Imports System.Collections.ObjectModel
+﻿Imports System.Collections.ObjectModel
 Imports System.Globalization
 Imports System.Net.Sockets
 Imports System.Reflection
@@ -427,9 +427,13 @@ Public Class PageLinkMain
     Private Sub InitConfig(Task As LoaderTask(Of Integer, Integer))
         UpdateLoadingPage("正在联网获取配置……", "联网获取配置")
         If VersionBranchMain <> "Official" Then
-            Throw New Exception($"$开源版无法联网获取配置。{vbCrLf}你可以在 PCL 官方版的缓存文件夹下查看 ServerConfig 的当前内容， 并在代码中进行相应修改。")
+            'Round 修改版：开源版无官方联网配置，注入本地默认联机配置（EasyTier 官方发布包 + 社区公共节点）
+            If ServerConfig Is Nothing Then ServerConfig = New JObject()
+            If ServerConfig("Link") Is Nothing Then ServerConfig("Link") = BuildLocalLinkConfig()
+            Logger.Info("已使用 Round 修改版内置的本地联机配置")
+        Else
+            ServerLoader.WaitForExit(LoaderToSyncProgress:=Task)
         End If
-        ServerLoader.WaitForExit(LoaderToSyncProgress:=Task)
         If ServerConfig Is Nothing Then Throw New Exception("无法从服务器获取配置")
         '检查是否已禁用联机功能
         Dim DisableReason = ServerConfig("Link")?("DisableReason2")?.ToString
@@ -439,6 +443,30 @@ Public Class PageLinkMain
             Throw New Exception("$你的 PCL 版本太老了，请在更新 PCL 之后再联机！")
         End If
     End Sub
+
+    ''' <summary>
+    ''' Round 修改版内置的本地联机配置，字段格式与官方 ServerConfig("Link") 一致。
+    ''' 下载源为 EasyTier 官方 GitHub Releases；节点为 EasyTier 社区公共节点，可用性不保证，
+    ''' 可在 设置 - 联机 - 自定义节点 中覆盖（房主与加入者需填相同节点）。
+    ''' </summary>
+    Private Shared Function BuildLocalLinkConfig() As JObject
+        Return New JObject From {
+            {"EasyTierVersion", 272},
+            {"Downloads", New JArray From {
+                "https://github.com/EasyTier/EasyTier/releases/download/v2.7.2/easytier-windows-{arch}-v2.7.2.zip"
+            }},
+            {"Argument", "--no-tun --use-smoltcp"},
+            {"DiscoverPeerId", 94},
+            {"DiscoverPeer", "tcp://mc1.easytier.cn:55558"},
+            {"Peers", New JArray From {
+                "tcp://public.easytier.cn:11010",
+                "tcp://mc1.easytier.cn:55558"
+            }},
+            {"MandatoryPeers", New JArray()},
+            {"PeersBlackList", New JArray()},
+            {"RandomPeer", 2}
+        }
+    End Function
 
     '2. 获取需要下载的文件
     Private ServerVersion As Integer
@@ -487,8 +515,7 @@ Public Class PageLinkMain
         If FileUtils.Exists(PathEasyTier & "EasyTier.zip") Then
             '解压
             Dim ExtractPath As String = RequestTaskTempFolder()
-            'FileUtils.ExtractToDirectory(PathEasyTier & "EasyTier.zip", ExtractPath,
-            '    progressHandler:=Sub(Percentage) Task.Progress = Percentage * 0.05)
+            FileUtils.ExtractToDirectory(PathEasyTier & "EasyTier.zip", ExtractPath)
             DirectoryUtils.Copy(DirectoryUtils.EnumerateDirectories(ExtractPath, True).First, PathEasyTier)
             '重命名
             FileUtils.Move(PathEasyTier & "easytier-core.exe", PathEasyTier & "联机模块.exe")
@@ -911,9 +938,46 @@ ForcedPass:
     ''' 若在加载完成后连续获取失败 3 次，则会强制断开连接。
     ''' </summary>
     Private RefreshPeerLoader As New LoaderTask(Of Integer, List(Of Peer))("EasyTier CLI", AddressOf RefreshPeer)
+    ''' <summary>
+    ''' 调用 EasyTier CLI 并返回其标准输出（开源版补齐原被注释掉的调用）。超时则杀掉进程并返回已读到的内容。
+    ''' </summary>
+    Private Function StartCliAndGetOutput(Arguments As String, TimeoutMs As Integer) As String
+        Dim Info = New ProcessStartInfo With {
+            .FileName = PathEasyTier & "联机模块 CLI.exe",
+            .Arguments = Arguments,
+            .UseShellExecute = False,
+            .CreateNoWindow = True,
+            .RedirectStandardOutput = True,
+            .RedirectStandardError = True,
+            .StandardOutputEncoding = Encoding.UTF8,
+            .StandardErrorEncoding = Encoding.UTF8
+        }
+        Using CliProcess As Process = Process.Start(Info)
+            Dim OutputTask = CliProcess.StandardOutput.ReadToEndAsync()
+            Dim ErrorTask = CliProcess.StandardError.ReadToEndAsync()
+            If Not CliProcess.WaitForExit(TimeoutMs) Then
+                Try
+                    CliProcess.Kill()
+                Catch
+                End Try
+            End If
+            Dim Output As String = ""
+            Try
+                Output = OutputTask.Result
+            Catch
+            End Try
+            If String.IsNullOrWhiteSpace(Output) Then
+                Try
+                    Output = ErrorTask.Result
+                Catch
+                End Try
+            End If
+            Return If(Output, "")
+        End Using
+    End Function
     Private Sub RefreshPeer()
         Try
-            Dim CliResult = "" 'StartProcessAndGetOutput(PathEasyTier & "联机模块 CLI.exe", $"-o json -p 127.0.0.1:{RPCPort} peer", 2000, Encoding:=Encoding.UTF8, PrintLog:=False)
+            Dim CliResult As String = StartCliAndGetOutput($"-o json -p 127.0.0.1:{RPCPort} peer", 2000)
             '解析
             If Not CliResult.Contains("lat_ms") Then Throw New Exception("CLI 调用失败：" & vbCrLf & CliResult)
             If GetUuid() Mod If(ModeDebug, 23, 103) = 0 Then Logger.Info($"CLI 输出抽样：{vbCrLf}{CliResult}")
