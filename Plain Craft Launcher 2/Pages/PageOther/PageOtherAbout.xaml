@@ -8,6 +8,22 @@
         <StackPanel x:Name="PanMain" Margin="25,10" Grid.IsSharedSizeScope="True">
             <local:MyCard Margin="0,15,0,0" Title="PCL Round 修改版">
                 <StackPanel Margin="21,40,21,16">
+                    <Border CornerRadius="12" Padding="18,14" Margin="0,0,0,14">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Offset="0" Color="#060D2B" />
+                                <GradientStop Offset="0.55" Color="#0B1E52" />
+                                <GradientStop Offset="1" Color="#1B5FD9" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Border.Effect>
+                            <DropShadowEffect Color="#1E6FE8" BlurRadius="20" ShadowDepth="0" Opacity="0.5" />
+                        </Border.Effect>
+                        <StackPanel>
+                            <TextBlock Text="✦ PCL Round 修改版 · 深蓝夜空" FontSize="17" FontWeight="Bold" Foreground="White" />
+                            <TextBlock Margin="0,5,0,0" TextWrapping="Wrap" Foreground="#C9E2FF" Text="Round 专属定制版，星空之下，出发挖矿。" />
+                        </StackPanel>
+                    </Border>
                     <TextBlock TextWrapping="Wrap" Text="本软件是第三方基于 Plain Craft Launcher (PCL) 独立进行二次创作的产物（PCL Round 修改版），并非 PCL 官方发布。原作者：龙腾猫跃。感谢龙腾猫跃与 PCL 团队的开发与开源分享！" />
                     <local:MyButton Text="赞助原作者龙腾猫跃" Height="35" Margin="0,12,0,0" HorizontalAlignment="Left" MinWidth="180" ColorType="Highlight"
                                     local:CustomEventService.EventType="打开网页" local:CustomEventService.EventData="https://meloong.com/afd/a/LTCat" />
