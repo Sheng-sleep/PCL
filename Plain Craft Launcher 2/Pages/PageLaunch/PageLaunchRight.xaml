@@ -9,6 +9,21 @@
         <StackPanel Name="PanMain" Margin="25,25,25,10" Grid.IsSharedSizeScope="True">
             <local:MyHint x:Name="PanHint" RelativeSetup="HintSnapshot" Theme="Blue" CanClose="True" Margin="0,0,0,15"
                           Text="快照版 PCL 包含尚未正式发布的测试功能，仅限赞助者自己使用。&#xa;请不要随意发给其他人，或是用来制作整合包哦！" />
+            <local:MyCard Margin="0,0,0,15" Title="PCL Round 修改版">
+                <Border Margin="15,38,15,15" CornerRadius="8" Padding="18,14">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Offset="0" Color="#0B5BCB" />
+                            <GradientStop Offset="0.55" Color="#1370F3" />
+                            <GradientStop Offset="1" Color="#4890F5" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <StackPanel>
+                        <TextBlock Text="欢迎回来，Round！" FontSize="18" FontWeight="Bold" Foreground="White" />
+                        <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" Foreground="#D6E6FD" Text="这是专属于你的启动器。选好版本，出发去挖矿吧 ⛏" />
+                    </StackPanel>
+                </Border>
+            </local:MyCard>
             <StackPanel x:Name="PanCustom">
             </StackPanel>
             <local:MyCard Margin="0,0,0,15" Title="启动日志" x:Name="PanLog">
