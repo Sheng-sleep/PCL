@@ -1,4 +1,4 @@
-﻿<local:MyPageRight
+<local:MyPageRight
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:PCL" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
@@ -69,6 +69,7 @@
                     <RowDefinition Height="1*" />
                 </Grid.RowDefinitions>
                 <local:MyCard x:Name="PanSelectCreate" Grid.Column="1" Grid.Row="1" CornerRadius="13" VerticalAlignment="Center">
+                    <local:MyCard.Effect><DropShadowEffect Color="#1E6FE8" BlurRadius="22" ShadowDepth="0" Opacity="0.45" /></local:MyCard.Effect>
                     <Grid IsHitTestVisible="False">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="25" />
@@ -94,6 +95,7 @@
                     </Grid>
                 </local:MyCard>
                 <local:MyCard x:Name="PanSelectJoin" Grid.Column="1" Grid.Row="3" CornerRadius="13" VerticalAlignment="Center">
+                    <local:MyCard.Effect><DropShadowEffect Color="#1E6FE8" BlurRadius="22" ShadowDepth="0" Opacity="0.45" /></local:MyCard.Effect>
                     <Grid IsHitTestVisible="False">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="25" />
