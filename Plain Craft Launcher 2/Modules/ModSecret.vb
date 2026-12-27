@@ -63,8 +63,8 @@ Friend Module ModSecret
     Public ColorSemiTransparent As New MyColor(1, Color8)
 
     Public ThemeNow As Integer = -1
-    'PCL Round 修改版：蓝色系主题微调（主色相保持蓝色）
-    Public ColorHue As Integer = 206, ColorSat As Integer = 92, ColorLightAdjust As Integer = -2, ColorHueTopbarDelta As OneOf(Of Integer, Integer()) = 10
+    'PCL Round 修改版 v2：深蓝夜空风（主色相保持蓝色，色相 220）
+    Public ColorHue As Integer = 220, ColorSat As Integer = 88, ColorLightAdjust As Integer = -10, ColorHueTopbarDelta As OneOf(Of Integer, Integer()) = 14
     Public ThemeDontClick As Integer = 0
 
     Public Sub ThemeRefresh(Optional NewTheme As Integer = -1)
@@ -72,14 +72,15 @@ Friend Module ModSecret
             If ThemeNow = NewTheme AndAlso NewTheme >= 0 Then Return
             If NewTheme >= 0 Then ThemeNow = NewTheme
 
-            Color1 = New MyColor().FromHSL2(ColorHue, ColorSat * 0.2, 25 + ColorLightAdjust * 0.3)
-            Color2 = New MyColor().FromHSL2(ColorHue, ColorSat, 45 + ColorLightAdjust)
-            Color3 = New MyColor().FromHSL2(ColorHue, ColorSat, 55 + ColorLightAdjust)
-            Color4 = New MyColor().FromHSL2(ColorHue, ColorSat, 65 + ColorLightAdjust)
-            Color5 = New MyColor().FromHSL2(ColorHue, ColorSat, 80 + ColorLightAdjust * 0.4)
-            Color6 = New MyColor().FromHSL2(ColorHue, ColorSat, 91 + ColorLightAdjust * 0.1)
-            Color7 = New MyColor().FromHSL2(ColorHue, ColorSat, 95)
-            Color8 = New MyColor().FromHSL2(ColorHue, ColorSat, 97)
+            '夜空风：Color1 为深海军蓝文字色，Color2/3 为星光亮蓝强调色，Color6-8 为浅蓝填充（卡片仍为浅色底，保证文字可读）
+            Color1 = New MyColor().FromHSL2(ColorHue, ColorSat * 0.55, 20)
+            Color2 = New MyColor().FromHSL2(ColorHue, ColorSat, 42)
+            Color3 = New MyColor().FromHSL2(ColorHue - 8, ColorSat, 54)
+            Color4 = New MyColor().FromHSL2(ColorHue - 12, ColorSat, 64)
+            Color5 = New MyColor().FromHSL2(ColorHue - 10, ColorSat * 0.85, 78)
+            Color6 = New MyColor().FromHSL2(ColorHue, ColorSat * 0.8, 89)
+            Color7 = New MyColor().FromHSL2(ColorHue, ColorSat * 0.75, 93)
+            Color8 = New MyColor().FromHSL2(ColorHue, ColorSat * 0.7, 96)
             ColorBg0 = Color4 * 0.4 + Color5 * 0.4 + ColorGray4 * 0.2
             ColorBg1 = New MyColor(190, Color7)
 
@@ -116,21 +117,23 @@ Friend Module ModSecret
             '顶部条背景
             Dim Brush = New LinearGradientBrush With {.EndPoint = New Point(1, 0), .StartPoint = New Point(0, 0)}
             Dim Deltas = ColorHueTopbarDelta.Switch(Function(d) New Integer() {-d, 0, d}, Function(d) d)
-            Brush.GradientStops.Add(New GradientStop With {.Offset = 0, .Color = New MyColor().FromHSL2(ColorHue + Deltas(0), ColorSat, 42 + ColorLightAdjust)})
-            Brush.GradientStops.Add(New GradientStop With {.Offset = 0.5, .Color = New MyColor().FromHSL2(ColorHue + Deltas(1), ColorSat, 54 + ColorLightAdjust)})
-            Brush.GradientStops.Add(New GradientStop With {.Offset = 1, .Color = New MyColor().FromHSL2(ColorHue + Deltas(2), ColorSat, 42 + ColorLightAdjust)})
+            '夜空顶栏：深海军蓝 → 午夜蓝 → 深海军蓝
+            Brush.GradientStops.Add(New GradientStop With {.Offset = 0, .Color = New MyColor().FromHSL2(ColorHue + Deltas(0), 78, 13)})
+            Brush.GradientStops.Add(New GradientStop With {.Offset = 0.5, .Color = New MyColor().FromHSL2(ColorHue + Deltas(1), 82, 24)})
+            Brush.GradientStops.Add(New GradientStop With {.Offset = 1, .Color = New MyColor().FromHSL2(ColorHue + Deltas(2), 78, 13)})
             FrmMain.PanTitle.Background = Brush
             FrmMain.PanTitle.Background.Freeze()
-            '主页面背景
+            '主页面背景：深蓝夜空渐变（左侧栏与卡片为浅色底，文字可读性不受影响）
+            Brush = New LinearGradientBrush With {.EndPoint = New Point(0.15, 1), .StartPoint = New Point(0.85, 0)}
             If Settings.Get(Of Boolean)("UiBackgroundColorful") Then
-                Brush = New LinearGradientBrush With {.EndPoint = New Point(0.1, 1), .StartPoint = New Point(0.9, 0)}
-                Brush.GradientStops.Add(New GradientStop With {.Offset = -0.1, .Color = New MyColor().FromHSL2(ColorHue - 15, ColorSat * 0.9, 87)})
-                Brush.GradientStops.Add(New GradientStop With {.Offset = 0.4, .Color = New MyColor().FromHSL2(ColorHue, ColorSat * 0.9, 92)})
-                Brush.GradientStops.Add(New GradientStop With {.Offset = 1.1, .Color = New MyColor().FromHSL2(ColorHue + 15, ColorSat * 0.9, 87)})
-                FrmMain.PanForm.Background = Brush
+                Brush.GradientStops.Add(New GradientStop With {.Offset = -0.1, .Color = New MyColor().FromHSL2(ColorHue - 10, 78, 10)})
+                Brush.GradientStops.Add(New GradientStop With {.Offset = 0.45, .Color = New MyColor().FromHSL2(ColorHue, 80, 17)})
+                Brush.GradientStops.Add(New GradientStop With {.Offset = 1.1, .Color = New MyColor().FromHSL2(ColorHue + 12, 72, 25)})
             Else
-                FrmMain.PanForm.Background = New MyColor(245, 245, 245)
+                Brush.GradientStops.Add(New GradientStop With {.Offset = -0.1, .Color = New MyColor().FromHSL2(ColorHue, 60, 12)})
+                Brush.GradientStops.Add(New GradientStop With {.Offset = 1.1, .Color = New MyColor().FromHSL2(ColorHue, 55, 19)})
             End If
+            FrmMain.PanForm.Background = Brush
             FrmMain.PanForm.Background.Freeze()
         End Sub)
     End Sub
